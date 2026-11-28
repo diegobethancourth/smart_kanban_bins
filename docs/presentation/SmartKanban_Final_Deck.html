@@ -669,7 +669,7 @@ css/<span class="p">UE-A</span>/edge/<span class="p">gw01</span>/status    <span
 
 </div></div>
 <div id="notes"></div><div id="timer">00:00</div>
-<div id="help">← → move · F full screen · N notes · T timer · P print / PDF</div>
+<div id="help">← → or presenter buttons move · F full screen · B black screen · N notes · T timer · P print / PDF</div>
 <script>
 (function(){
   const slides=[...document.querySelectorAll('.slide')], deck=document.getElementById('deck');
@@ -711,6 +711,8 @@ css/<span class="p">UE-A</span>/edge/<span class="p">gw01</span>/status    <span
     if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
     else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
     else if(e.key==='Home') show(0); else if(e.key==='End') show(slides.length-1);
+    else if(e.key==='F5'){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+    else if(e.key==='.'||e.key==='b'||e.key==='B'){let k=document.getElementById('blackout');if(!k){k=document.createElement('div');k.id='blackout';k.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:none';document.body.appendChild(k);}k.style.display=k.style.display==='none'?'block':'none';}
     else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
     else if(e.key==='n'||e.key==='N') notes.classList.toggle('show');
     else if(e.key==='t'||e.key==='T'){
