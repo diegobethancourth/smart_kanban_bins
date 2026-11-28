@@ -83,6 +83,11 @@ function resize() {
   renderer.setSize(w, h);
   labelRenderer.setSize(w, h);
   camera.aspect = w / h;
+  // narrow screens (phones, tablets in portrait): widen the vertical field of view so the
+  // shelf, the screens and the cloud keep the same horizontal framing as on a desktop
+  const A0 = 1.3, F0 = 38;
+  camera.fov = camera.aspect >= A0 ? F0
+    : Math.min(72, 2 * Math.atan(Math.tan(F0 * Math.PI / 360) * A0 / camera.aspect) * 180 / Math.PI);
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
@@ -1094,7 +1099,10 @@ document.getElementById('evHead').addEventListener('click', () => {
   ev.classList.toggle('closed');
   document.getElementById('evToggle').textContent = ev.classList.contains('closed') ? 'show' : 'hide';
 });
-if (window.innerWidth < 700) document.getElementById('events').classList.add('closed');
+if (window.innerWidth < 900 || window.innerHeight < 560) {
+  document.getElementById('events').classList.add('closed');
+  document.getElementById('evToggle').textContent = 'show';
+}
 setInterval(() => { ent.dirty = true; }, 1000);              // gateway pill and flagged count on L3
 const startSrc = params.get('source') || (location.port === '1880' ? 'local' : 'demo');
 use(['demo', 'local', 'cloud'].includes(startSrc) ? startSrc : 'demo', false);

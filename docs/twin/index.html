@@ -157,6 +157,47 @@
     .bin:nth-child(2n) .detail { left: auto; right: 0; }
     #srcnote { margin-left: 0; text-align: left; white-space: normal; flex-basis: 100%; }
   }
+
+  /* ---------- phones and tablets: the page scrolls, the 3D view keeps a usable height ---------- */
+  @media (max-width: 900px), (max-height: 560px) {
+    html, body { height: auto; overflow: auto; }
+    #app { height: auto; min-height: 100%; }
+    #stage { flex: none; height: 64vh; height: 64svh; min-height: 340px; touch-action: none; }
+    #legend { display: none; }
+    #views { left: 8px; top: 8px; max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
+    #views::-webkit-scrollbar { display: none; }
+    #views button { padding: 5px 9px; font-size: 12px; }
+    #banner { top: 50px; max-width: calc(100% - 24px); font-size: 12px; }
+    #events { right: 8px; bottom: 8px; max-height: 55%; }
+    /* fewer, smaller labels in the scene */
+    .ptag:not(.lvl) { display: none; }
+    .ptag.lvl { font-size: 10.5px; padding: 3px 6px; }
+    .tag { min-width: 0; padding: 3px 7px 4px; }
+    .tag .t3, .tag .t2 span { display: none; }
+    .tag .t1 { font-size: 10px; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+    .tag .t2 { font-size: 13px; }
+    .burst { font-size: 11px; padding: 3px 7px; }
+  }
+  @media (max-width: 600px) and (orientation: portrait), (max-height: 560px) {
+    .tag .t1 { display: none; }
+    .tag { padding: 2px 7px 3px; }
+    .ptag.lvl { font-size: 0; padding: 2px 3px; }
+    .ptag.lvl .k { font-size: 11px; margin: 0; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) {
+    #stage { height: 92vh; height: 92svh; min-height: 300px; }
+    #bins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    #top { justify-content: space-between; }
+    .brand img { height: 30px; }
+    .brand h1 { font-size: 16px; white-space: normal; }
+    .seg#src { order: 3; width: 100%; }
+    .seg#src button { flex: 1; }
+    .chips { margin-left: 0; }
+    #ctrl { padding: 6px 10px; }
+    .demo .gap { flex-basis: 100%; height: 0; }
+  }
 </style>
 <script type="importmap">
   { "imports": { "three": "./vendor/three.module.js" } }
