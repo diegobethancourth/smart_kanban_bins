@@ -669,7 +669,7 @@ css/<span class="p">UE-A</span>/edge/<span class="p">gw01</span>/status    <span
 
 </div></div>
 <div id="notes"></div><div id="timer">00:00</div>
-<div id="help">← → or presenter buttons move · F full screen · B black screen · N notes · T timer · P print / PDF</div>
+<div id="help">← → or presenter buttons move · F full screen · B black screen · N notes · T timer</div>
 <script>
 (function(){
   const slides=[...document.querySelectorAll('.slide')], deck=document.getElementById('deck');
@@ -708,10 +708,11 @@ css/<span class="p">UE-A</span>/edge/<span class="p">gw01</span>/status    <span
     if(tv){ if(!s.contains(tv)) tv.pause(); else if(!document.getElementById('vbox2').classList.contains('missing')){ tv.currentTime=0; tv.play().catch(()=>{}); } }
   }
   addEventListener('keydown',e=>{
+    if(location.search.includes('keys')){let k=document.getElementById('keylog');if(!k){k=document.createElement('div');k.id='keylog';k.style.cssText='position:fixed;left:12px;top:12px;z-index:10000;background:#000;color:#FFC627;font:16px monospace;padding:8px 12px;border-radius:6px';document.body.appendChild(k);}k.textContent='last key: '+[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',e.metaKey&&'Meta',e.key].filter(Boolean).join('+');}
     if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
     else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
     else if(e.key==='Home') show(0); else if(e.key==='End') show(slides.length-1);
-    else if(e.key==='F5'){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+    else if(e.key==='F5'||((e.key==='p'||e.key==='P')&&(e.ctrlKey||e.altKey||e.metaKey))){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
     else if(e.key==='.'||e.key==='b'||e.key==='B'){let k=document.getElementById('blackout');if(!k){k=document.createElement('div');k.id='blackout';k.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:none';document.body.appendChild(k);}k.style.display=k.style.display==='none'?'block':'none';}
     else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
     else if(e.key==='n'||e.key==='N') notes.classList.toggle('show');
@@ -719,7 +720,6 @@ css/<span class="p">UE-A</span>/edge/<span class="p">gw01</span>/status    <span
       if(tick){clearInterval(tick);tick=null;timer.classList.remove('show');}
       else{t0=Date.now();timer.classList.add('show');tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);timer.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');timer.style.background=s>960?'#b00020':s>840?'#8a6d00':'rgba(0,0,0,.75)';},500);}
     }
-    else if(e.key==='p'||e.key==='P') print();
   });
   deck.addEventListener('click',e=>{ if(e.target.closest('video')) return; show(i+1); });
   // video: show placeholder if the file is missing
