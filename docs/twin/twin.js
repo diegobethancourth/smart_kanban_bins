@@ -57,7 +57,7 @@ camera.position.set(1.05, 1.45, 3.25);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0.38, 0.82, -0.1);
 controls.enableDamping = true;
-controls.minDistance = 1.2; controls.maxDistance = 6;
+controls.minDistance = 0.25; controls.maxDistance = 6;   // close enough to read a bin's display on a phone
 controls.maxPolarAngle = Math.PI * 0.49;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xD9D2C8, 1.6));
@@ -242,7 +242,7 @@ DATA.bins.forEach((cfg, i) => {
   pickables.push(hit);
 
   bins.set(cfg.bin, {
-    cfg, g, inst, caps, slots, capacity, binMat, ringMat, led, el, lcdC, lcdT, lcdKey: '',
+    cfg, g, inst, caps, slots, capacity, binMat, ringMat, led, el, lcd, lcdC, lcdT, lcdKey: '',
     portWorld: new THREE.Vector3(x + BW / 2 - 0.035, base + PLATE / 2, BD / 2 - 0.01),
     shown: null, target: null, status: null, low: false, flashUntil: 0, lastReading: 0,
   });
@@ -556,6 +556,16 @@ function goView(name, instant = false) {
   if (instant) { camera.position.copy(tween.pos); controls.target.copy(tween.at); tween.on = false; }
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
 }
+// close-up on a bin's front display (Modbus unit ID, gross weight in registers 40001-40002, units),
+// framed so the display fills most of the screen width, also on a phone in portrait
+function zoomToBin(binId) {
+  const b = bins.get(binId); if (!b) return;
+  const p = new THREE.Vector3(); b.lcd.getWorldPosition(p);
+  const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+  const d = Math.max(0.30 * 0.62 / Math.tan(hf / 2), 0.108 * 1.9 / Math.tan(vf / 2), 0.26);
+  tween.pos.set(p.x, p.y + 0.04, p.z + d); tween.at.copy(p); tween.on = true;
+  document.querySelectorAll('#views button').forEach(x => x.classList.remove('on'));
+}
 controls.addEventListener('start', () => { tween.on = false; document.querySelectorAll('#views button').forEach(b => b.classList.remove('on')); });
 document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
 
@@ -605,7 +615,17 @@ for (const b of bins.values()) {
       <tr><td>ROP d̄·L + SS</td><td>${fmt(b.cfg.ROP)} units</td></tr>
       <tr><td>Unit weight · tare</td><td>${b.cfg.unit_g} g · ${b.cfg.tare_g} g</td></tr>
     </table></div>`;
-  row.addEventListener('click', e => { if (!e.target.closest('.detail')) select(state.selected === b.cfg.bin ? null : b.cfg.bin); });
+  row.addEventListener('click', e => {
+    if (e.target.closest('.detail')) return;
+    const id = state.selected === b.cfg.bin ? null : b.cfg.bin;
+    select(id);
+    if (id) {
+      zoomToBin(id);
+      // on a phone the cards sit below the 3D view: bring the close-up into sight
+      const st = document.getElementById('stage');
+      if (st.getBoundingClientRect().bottom < 80) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
   ui.bins.appendChild(row);
   b.row = row;
 }
@@ -629,7 +649,9 @@ renderer.domElement.addEventListener('pointerup', e => {
   ray.setFromCamera(ptr, camera);
   const hit = ray.intersectObjects(pickables)[0];
   if (hit && hit.object.userData.view) { goView(hit.object.userData.view); return; }
-  select(hit ? hit.object.userData.bin : null);
+  const id = hit ? hit.object.userData.bin : null;
+  select(id);
+  if (id) zoomToBin(id);
 });
 
 function log(text, cls = '') {
@@ -864,6 +886,8 @@ function frame(now) {
     ui.date.textContent = simDate(state.simMin);
     ui.day.textContent = `day ${Math.floor(state.simMin / 1440) + 1} of ${LAST_DAY + 1}`;
   }
+  const near = camera.position.distanceTo(controls.target) < 0.9;   // hide floating labels in a close-up
+  if (near !== ui.near) { ui.near = near; document.body.classList.toggle('near', near); }
   const far = camera.position.distanceTo(SHELF_C) > 2.4;      // compact labels when zoomed out
   if (far !== ui.far) { ui.far = far; document.getElementById('labels').classList.toggle('far', far); }
   controls.update();
