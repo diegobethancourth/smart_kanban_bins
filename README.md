@@ -108,6 +108,8 @@ reports (registers 40001-40002) and the units the edge computes. Use the view bu
 
 Online (replay, or cloud with your credentials): https://diegobethancourth.github.io/smart_kanban_bins/twin/
 
+On a phone or tablet the page scrolls and the labels are compact. Tap a bin (in the scene or its card) to zoom to its front display: Modbus unit ID, gross weight from registers 40001–40002, units and status. Pinch to zoom, and tap **Overview** to go back.
+
 ![3D shelf twin](docs/img/twin.png)
 
 ## Tests
